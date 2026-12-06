@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Register | Digital Library{% endblock %}
+{% block content %}
+<section class="auth-layout auth-register">
+	<div class="auth-intro"><p class="eyebrow">For readers</p><h1>Make room for a new favorite.</h1><p>Create your reader account to explore the catalog and track borrowed books.</p></div>
+	<form class="form-panel" method="post">
+		<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+		<h2>Create account</h2>
+		<label>Full name<input name="name" autocomplete="name" required></label>
+		<label>Username<input name="username" autocomplete="username" minlength="3" maxlength="30" required></label>
+		<label>Email address<input name="email" type="email" autocomplete="email" required></label>
+		<label>Department<input name="department" maxlength="120" autocomplete="organization" required></label>
+		<label>Roll number<input name="roll_number" maxlength="50" required></label>
+		<label>Address<textarea name="address" rows="3" maxlength="500" autocomplete="street-address" required></textarea></label>
+		<label>Password<input name="password" type="password" minlength="10" autocomplete="new-password" required></label>
+		<label>Confirm password<input name="confirm_password" type="password" minlength="10" autocomplete="new-password" required></label>
+		<button class="button" type="submit">Create account <span aria-hidden="true">&#8594;</span></button>
+		<p class="form-note">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+	</form>
+</section>
+{% endblock %}

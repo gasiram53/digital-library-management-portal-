@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} | Digital Library{% endblock %}
+{% block content %}
+<p class="detail-back"><a href="{% if current_user.get('role') == 'admin' %}{{ url_for('books.manage_books') }}{% elif current_user.get('role') == 'student' %}{{ url_for('student.book_catalog') }}{% else %}{{ url_for('books.search_books') }}{% endif %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to {% if current_user.get('role') == 'admin' %}books{% else %}catalog{% endif %}</a></p>
+<section class="book-detail-layout">
+	<div class="detail-cover-wrap">{% if book.isbn %}<img src="https://covers.openlibrary.org/b/isbn/{{ book.isbn|urlencode }}-L.jpg" alt="Cover of {{ book.title }}"><span class="detail-cover-fallback" hidden><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>{% else %}<span class="detail-cover-fallback"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>{% endif %}</div>
+	<article class="book-detail-panel"><p class="eyebrow">{{ book.category or 'Library collection' }}</p><h1>{{ book.title }}</h1><p class="detail-author">by {{ book.author }}</p><p class="detail-availability {% if book.available_copies > 0 %}is-available{% endif %}"><i class="fa-solid fa-circle" aria-hidden="true"></i>{% if book.available_copies > 0 %}{{ book.available_copies }} of {{ book.total_copies }} copies available{% else %}All copies are currently checked out{% endif %}</p>
+		<dl class="book-facts"><div><dt>ISBN</dt><dd>{{ book.isbn or 'Not listed' }}</dd></div><div><dt>Publisher</dt><dd>{{ book.publisher or 'Not listed' }}</dd></div><div><dt>Published</dt><dd>{{ book.publication_year or 'Not listed' }}</dd></div><div><dt>Shelf</dt><dd>{{ book.shelf_number or 'Not assigned' }}</dd></div></dl>
+		{% if book.description %}<section class="book-description"><h2>About this book</h2><p>{{ book.description }}</p></section>{% endif %}
+		<div class="detail-actions">{% if current_user.get('role') == 'admin' %}<a class="button" href="{{ url_for('books.edit_book', book_id=book.id) }}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Edit details</a>{% elif current_user.get('role') == 'student' and book.available_copies == 0 %}<form method="post" action="{{ url_for('reservations.create_reservation', book_id=book.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button" type="submit"><i class="fa-regular fa-bookmark" aria-hidden="true"></i> Reserve this title</button></form>{% elif not current_user.get('user_id') and book.available_copies == 0 %}<a class="button" href="{{ url_for('auth.login') }}"><i class="fa-regular fa-bookmark" aria-hidden="true"></i> Sign in to reserve</a>{% endif %}</div>
+	</article>
+</section>
+{% endblock %}

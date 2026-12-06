@@ -1,0 +1,72 @@
+@media (max-width: 1199px) {
+  .page-content { padding-inline: 1.5rem; }
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-grid, .dashboard-grid-lower { grid-template-columns: 1fr; }
+  .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sidebar { transform: translateX(-100%); }
+  body.sidebar-open .sidebar { transform: translateX(0); }
+  .main-panel { margin-left: 0; }
+  .sidebar-backdrop { display: none; }
+  body.sidebar-open .sidebar-backdrop { position: fixed; z-index: 19; inset: 0; display: block; border: 0; background: rgba(5, 18, 35, .46); }
+}
+
+@media (max-width: 991px) {
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-book-grid, .reader-book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .student-detail-summary, .member-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .university-intro { padding-top: 2.8rem; }
+}
+
+@media (max-width: 767px) {
+  .page-content { padding: 1.25rem 1rem 2.5rem; }
+  .public-content { width: min(100% - 2rem, 1240px); padding: 1.5rem 0 3rem; }
+  .page-heading { align-items: flex-start; flex-direction: column; gap: .75rem; }
+  .admin-profile-layout { grid-template-columns: 1fr; }
+  .admin-profile-heading .button { align-self: flex-start; }
+  .page-heading .button-row { width: 100%; flex-wrap: wrap; }
+  .toolbar, .catalog-toolbar { align-items: stretch; flex-wrap: wrap; }
+  .toolbar > *, .catalog-toolbar > label { flex: 1 1 calc(50% - .5rem); min-width: 0; }
+  .catalog-toolbar .catalog-search { flex-basis: 100%; }
+  .catalog-toolbar select, .toolbar select { width: 100%; min-width: 0; }
+  .form-wide, .form-panel { width: 100%; }
+  .form-grid { grid-template-columns: 1fr; }
+  .inline-form { min-width: 0; flex-wrap: wrap; }
+  .inline-form input, .inline-form select { min-width: 0; flex: 1 1 8rem; }
+  .table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+  .table-wrap table { min-width: 620px; }
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-grid, .dashboard-grid-lower { grid-template-columns: 1fr; }
+  .university-intro { grid-template-columns: 72px minmax(0, 1fr); gap: 1rem; }
+  .membership-notice-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 575px) {
+  body { font-size: 15px; }
+  .home-container { width: min(calc(100% - 2rem), 1180px); }
+  .admin-profile-fields { grid-template-columns: 1fr; }
+  .admin-profile-address { grid-column: auto; }
+  .admin-profile-form-actions { align-items: stretch; flex-direction: column; }
+  .admin-profile-form-actions .button { width: 100%; }
+  .dashboard-stats, .stat-grid, .admin-book-grid, .reader-book-grid,
+  .member-grid, .settings-grid, .membership-notice-grid { grid-template-columns: 1fr; }
+  .dashboard-heading .button-row .button { flex: 1 1 100%; }
+  .student-detail-summary, .member-summary { grid-template-columns: 1fr 1fr; }
+  .book-detail-layout { grid-template-columns: 1fr; }
+  .detail-cover-wrap { position: static; width: min(100%, 280px); min-height: 300px; margin-inline: auto; }
+  .detail-cover-wrap img, .detail-cover-fallback { height: 300px; min-height: 300px; }
+  .form-panel { padding: 1rem; }
+  .action-row, .button-row { flex-wrap: wrap; }
+  .action-row > *, .button-row > * { flex: 1 1 auto; }
+  .button, .btn-primary, .btn-secondary, .btn-gold, .btn-outline, .btn-success, .btn-danger { min-height: 42px; }
+  .catalog-summary { align-items: flex-start; gap: .7rem; }
+  .catalog-pagination { flex-wrap: wrap; }
+  .university-intro { grid-template-columns: 1fr; }
+  .intro-seal { display: none; }
+  .home-cta-inner, .footer-top, .footer-bottom { align-items: flex-start; flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

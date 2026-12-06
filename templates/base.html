@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/library-mark.svg') }}">
+  <title>{% block title %}Central Library Portal | Academic Project{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app-shell.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/catalog.css') }}">
+  {% block page_styles %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/variables.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+</head>
+<body{% if request.endpoint == 'index' %} class="is-home"{% endif %}>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+  {% if current_user.get('role') in ('admin', 'student') %}
+    <div class="app-shell">
+      <aside class="sidebar" id="appSidebar" aria-label="Application navigation">
+        <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span><span>Central Library<small>ACADEMIC PROJECT PORTAL</small></span></a>
+        {% if current_user.get('role') == 'admin' %}
+          <nav class="side-nav" aria-label="Admin navigation">
+            <p class="nav-caption">WORKSPACE</p>
+            <a class="side-link {% if request.endpoint == 'admin.dashboard' %}is-active{% endif %}" href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Dashboard</span></a>
+            <a class="side-link {% if request.endpoint in ('books.manage_books', 'books.add_book', 'books.edit_book') %}is-active{% endif %}" href="{{ url_for('books.manage_books') }}"><i class="fa-solid fa-book" aria-hidden="true"></i><span>Books management</span></a>
+            <a class="side-link {% if request.endpoint in ('students.manage_students', 'students.add_student', 'students.student_details', 'students.edit_student') %}is-active{% endif %}" href="{{ url_for('students.manage_students') }}"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Students / members</span></a>
+            <p class="nav-caption nav-caption-spaced">CIRCULATION</p>
+            <a class="side-link {% if request.endpoint == 'issue.manage_issues' %}is-active{% endif %}" href="{{ url_for('issue.manage_issues') }}"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i><span>Issue books</span></a>
+            <a class="side-link {% if request.endpoint == 'returns.return_book_page' %}is-active{% endif %}" href="{{ url_for('returns.return_book_page') }}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span>Return books</span></a>
+            <a class="side-link {% if request.endpoint == 'reservations.manage_reservations' %}is-active{% endif %}" href="{{ url_for('reservations.manage_reservations') }}"><i class="fa-regular fa-bookmark" aria-hidden="true"></i><span>Reservations</span></a>
+            <a class="side-link {% if request.endpoint == 'fines.fine_management' %}is-active{% endif %}" href="{{ url_for('fines.fine_management') }}"><i class="fa-solid fa-receipt" aria-hidden="true"></i><span>Fine management</span></a>
+            <p class="nav-caption nav-caption-spaced">INSIGHTS</p>
+            <a class="side-link {% if request.endpoint == 'reports.reports' %}is-active{% endif %}" href="{{ url_for('reports.reports') }}"><i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>Reports &amp; analytics</span></a>
+            <p class="nav-caption nav-caption-spaced">ACCOUNT</p>
+            <a class="side-link {% if request.endpoint == 'admin.profile' %}is-active{% endif %}" href="{{ url_for('admin.profile') }}"><i class="fa-regular fa-id-card" aria-hidden="true"></i><span>Admin profile</span></a>
+            <a class="side-link {% if request.endpoint == 'admin.settings' %}is-active{% endif %}" href="{{ url_for('admin.settings') }}"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+          </nav>
+        {% else %}
+          <nav class="side-nav" aria-label="Reader navigation">
+            <p class="nav-caption">READER SPACE</p>
+            <a class="side-link {% if request.endpoint == 'student.dashboard' %}is-active{% endif %}" href="{{ url_for('student.dashboard') }}"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Overview</span></a>
+            <a class="side-link {% if request.endpoint == 'student.book_catalog' %}is-active{% endif %}" href="{{ url_for('student.book_catalog') }}"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Book catalog</span></a>
+            <a class="side-link {% if request.endpoint == 'student.my_books' %}is-active{% endif %}" href="{{ url_for('student.my_books') }}"><i class="fa-solid fa-bookmark" aria-hidden="true"></i><span>My books</span></a>
+            <p class="nav-caption nav-caption-spaced">ACCOUNT</p>
+            <a class="side-link {% if request.endpoint == 'student.profile' %}is-active{% endif %}" href="{{ url_for('student.profile') }}"><i class="fa-regular fa-user" aria-hidden="true"></i><span>My profile</span></a>
+          </nav>
+        {% endif %}
+        <div class="sidebar-footer"><span class="sidebar-status-dot"></span><span>Independent academic project</span></div>
+      </aside>
+      <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close navigation"></button>
+      <div class="main-panel">
+        <header class="workspace-topbar">
+          <button class="icon-button sidebar-toggle" id="sidebarToggle" type="button" aria-label="Toggle navigation" aria-controls="appSidebar" aria-expanded="true"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+          <div class="breadcrumbs"><span>Library</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i><strong>{{ request.endpoint.split('.')[-1]|replace('_', ' ')|title }}</strong></div>
+          <form class="global-search" method="get" action="{% if current_user.get('role') == 'admin' %}{{ url_for('books.manage_books') }}{% else %}{{ url_for('student.book_catalog') }}{% endif %}">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search books, authors..." aria-label="Search books"><kbd>Enter</kbd>
+          </form>
+          <div class="topbar-actions">
+            <button class="icon-button theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch theme"><i class="fa-regular fa-moon" aria-hidden="true"></i></button>
+            <details class="profile-menu">
+              <summary aria-label="Open profile menu"><span class="profile-avatar">{{ current_user.get('name', 'U')[:1]|upper }}</span><span class="profile-menu-name"><strong>{{ current_user.get('name') }}</strong><small>{{ current_user.get('role')|title }}</small></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+              <div class="profile-menu-panel"><a href="{% if current_user.get('role') == 'admin' %}{{ url_for('admin.profile') }}{% else %}{{ url_for('student.profile') }}{% endif %}"><i class="fa-regular fa-user" aria-hidden="true"></i> Profile</a>{% if current_user.get('role') == 'admin' %}<a href="{{ url_for('admin.settings') }}"><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings</a>{% endif %}<a class="profile-logout" href="{{ url_for('auth.logout') }}"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Sign out</a></div>
+            </details>
+          </div>
+        </header>
+        <main class="page-content" id="mainContent">
+  {% else %}
+    <div class="university-utility">
+      <div class="university-utility-inner">
+        <nav class="utility-links" aria-label="University links">
+          <a href="{{ url_for('index') }}#university">University Home</a>
+          <a href="{{ url_for('index') }}#about-library">About University</a>
+          <a href="{{ url_for('index') }}#about-library">Central Library</a>
+          {% if request.endpoint == 'auth.admin_login' %}
+            <a href="{{ url_for('auth.admin_login') }}">Admin Portal</a>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}">Student Portal</a>
+          {% endif %}
+          <a href="{{ url_for('index') }}#faculty-access">Faculty Portal</a>
+          <a href="{{ url_for('index') }}#contact">Contact</a>
+        </nav>
+        <div class="utility-tools">
+          <label class="language-picker"><span class="visually-hidden">Language</span><select aria-label="Language"><option>English</option><option disabled>తెలుగు (coming soon)</option></select></label>
+          <button class="text-size-control" id="textSizeDown" type="button" aria-label="Decrease text size">A−</button>
+          <button class="text-size-control" id="textSizeUp" type="button" aria-label="Increase text size">A+</button>
+          <span class="project-disclaimer">Independent academic project · Not an official university website</span>
+        </div>
+      </div>
+    </div>
+    <div class="public-sticky-shell">
+    <header class="public-header university-header">
+      <a class="university-brand" href="{{ url_for('index') }}" id="university">
+        <span class="university-seal" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+        <span class="university-brand-copy"><strong>DR. B. R. AMBEDKAR UNIVERSITY</strong><small>SRIKAKULAM, ANDHRA PRADESH</small></span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="library-brand-copy"><strong>CENTRAL LIBRARY</strong><small>Knowledge, Research and Excellence Through Reading</small></span>
+      </a>
+      {% if request.endpoint == 'auth.admin_login' %}
+        <a class="header-login header-admin-login" href="{{ url_for('auth.admin_login') }}"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Admin sign in</a>
+      {% else %}
+        <div class="header-login-actions">
+          <a class="header-login" href="{{ url_for('auth.login') }}"><i class="fa-solid fa-user" aria-hidden="true"></i> Student sign in</a>
+          <a class="header-login header-admin-login" href="{{ url_for('auth.admin_login') }}"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Library administrator: Admin sign in</a>
+        </div>
+      {% endif %}
+    </header>
+    <div class="library-nav-shell" id="libraryNavShell">
+      <button class="library-nav-toggle" id="libraryNavToggle" type="button" aria-expanded="false" aria-controls="libraryNavMenu">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span>
+      </button>
+      <nav class="library-nav" id="libraryNavMenu" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>Home</a>
+        <a href="{{ url_for('index') }}#about-library">About Library</a>
+        <a href="{{ url_for('books.search_books') }}"{% if request.endpoint in ('books.search_books', 'books.book_details') %} aria-current="page"{% endif %}>OPAC – Search Books</a>
+        <details class="library-nav-dropdown">
+          <summary>Research &amp; e-resources <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+          <div class="library-nav-dropdown-menu">
+            <a href="{{ url_for('index') }}#digital-resources">E-Resources</a>
+            <a href="{{ url_for('index') }}#digital-resources">Journals</a>
+            <a href="{{ url_for('index') }}#digital-resources">Research Materials</a>
+          </div>
+        </details>
+        <a href="{{ url_for('index') }}#services">Library Services</a>
+        <a href="{{ url_for('index') }}#membership">Membership</a>
+        <a href="{{ url_for('index') }}#notices">Notices</a>
+        {% if request.endpoint == 'auth.admin_login' %}
+          <a href="{{ url_for('auth.admin_login') }}" aria-current="page">Admin sign in</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}"{% if request.endpoint == 'auth.login' %} aria-current="page"{% endif %}>Login</a>
+        {% endif %}
+        <details class="library-search-toggle">
+          <summary aria-label="Open catalog search" title="Search the catalog"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Search</span></summary>
+          <form action="{{ url_for('books.search_books') }}" method="get" role="search">
+            <label class="visually-hidden" for="navBookSearch">Search the catalog</label>
+            <input id="navBookSearch" type="search" name="q" placeholder="Title, author, or ISBN">
+            <button type="submit"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i><span class="visually-hidden">Search</span></button>
+          </form>
+        </details>
+      </nav>
+    </div>
+    </div>
+    <main class="public-content" id="mainContent">
+  {% endif %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flash-stack" role="status" aria-live="polite">{% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+  </main>
+  {% if current_user.get('role') in ('admin', 'student') %}</div></div>{% endif %}
+  {% if current_user.get('role') not in ('admin', 'student') and request.endpoint != 'index' %}
+    <footer class="university-footer">
+      <div class="university-footer-inner">
+        <span><strong>Central Library Portal</strong><small>Independent academic project · Not an official university website</small></span>
+        <nav aria-label="Footer navigation">
+          <a href="{{ url_for('index') }}">Home</a>
+          <a href="{{ url_for('books.search_books') }}">OPAC</a>
+          {% if request.endpoint == 'auth.admin_login' %}
+            <a href="{{ url_for('auth.admin_login') }}">Admin sign in</a>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}">Student sign in</a>
+          {% endif %}
+        </nav>
+      </div>
+    </footer>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/navigation.js') }}" defer></script>
+  {% block page_scripts %}{% endblock %}
+</body>
+</html>

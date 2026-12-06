@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{% if admin_only %}Admin sign in{% else %}Sign in{% endif %} | Digital Library{% endblock %}
+{% block content %}
+<section class="auth-layout{% if admin_only %} auth-admin{% endif %}">
+	<div class="auth-intro"><p class="eyebrow">{% if admin_only %}Administrator access{% else %}Your library, in reach{% endif %}</p><h1>Welcome back.</h1><p>{% if admin_only %}Sign in with your administrator account.{% else %}Sign in to continue to your library workspace.{% endif %}</p></div>
+	<form class="form-panel" method="post">
+		<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+		<h2>{% if admin_only %}Admin sign in{% else %}Sign in{% endif %}</h2>
+		<label>Username or email<input name="identifier" autocomplete="username" required></label>
+		<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+		<button class="button" type="submit">Sign in <span aria-hidden="true">&#8594;</span></button>
+		<p class="form-note"><a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></p>
+		{% if not admin_only %}
+			<p class="form-note">New to the library? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+		{% endif %}
+	</form>
+</section>
+{% endblock %}

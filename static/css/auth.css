@@ -1,0 +1,74 @@
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, 29rem);
+  align-items: center;
+  gap: clamp(2rem, 7vw, 6rem);
+  width: min(100%, 68rem);
+  min-height: 58vh;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.auth-intro {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.6rem, 4vw, 3.2rem);
+  border-left: 4px solid var(--academic-gold);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--primary-navy), var(--secondary-blue));
+  color: #fff;
+}
+.auth-intro::after {
+  position: absolute;
+  right: -2.5rem;
+  bottom: -3rem;
+  width: 10rem;
+  height: 10rem;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 50%;
+  content: "";
+}
+.auth-intro .eyebrow { color: #F3D990; }
+.auth-admin .auth-intro { background: linear-gradient(135deg, #0E2746, #12345A); }
+.auth-intro h1 {
+  max-width: 13ch;
+  margin: 0 0 .9rem;
+  color: #fff;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.12;
+}
+.auth-intro p:not(.eyebrow) { max-width: 30rem; margin: 0; color: #E4ECF5; font-size: .9rem; line-height: 1.8; }
+.auth-layout .form-panel {
+  width: 100%;
+  gap: 1.05rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.auth-layout .form-panel h2 { margin: 0; color: var(--primary-navy); font-size: 1.35rem; font-weight: 800; }
+.auth-layout .form-panel > label { display: grid; gap: .45rem; color: var(--primary-text); font-size: .76rem; font-weight: 700; }
+.auth-layout .form-panel input { width: 100%; }
+.auth-layout .form-panel .button { width: 100%; min-height: 46px; }
+.auth-layout .form-note { margin: 0; font-size: .72rem; }
+.auth-layout .form-note a { color: var(--secondary-blue); font-weight: 700; }
+.auth-register { grid-template-columns: minmax(0, .8fr) minmax(20rem, 34rem); }
+.auth-register .form-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
+.auth-register .form-panel h2, .auth-register .form-panel > label:nth-of-type(1),
+.auth-register .form-panel > label:nth-of-type(6), .auth-register .form-panel > .button,
+.auth-register .form-panel > .form-note { grid-column: 1 / -1; }
+.auth-register .form-panel textarea { min-height: 78px; }
+.auth-layout .form-panel input, .auth-layout .form-panel textarea { transition: border-color .16s ease, box-shadow .16s ease, background .16s ease; }
+.auth-layout .form-panel input:focus, .auth-layout .form-panel textarea:focus { box-shadow: 0 0 0 4px rgba(23,79,130,.1); }
+.auth-layout .form-panel .button { box-shadow: 0 8px 18px rgba(16,43,78,.15); }
+
+:root[data-theme="dark"] .auth-layout .form-panel h2 { color: var(--primary-text); }
+
+@media (max-width: 700px) {
+  .auth-layout, .auth-register { grid-template-columns: 1fr; gap: 1rem; padding: 0; }
+  .auth-intro { padding: 1.4rem; }
+  .auth-intro h1 { font-size: clamp(1.8rem, 8vw, 2.4rem); }
+}
+@media (max-width: 575px) {
+  .auth-register .form-panel { grid-template-columns: 1fr; }
+  .auth-register .form-panel > * { grid-column: 1 / -1; }
+}

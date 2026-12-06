@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Settings | Digital Library{% endblock %}
+{% block content %}
+<section class="page-heading settings-heading"><div><p class="eyebrow">Administration</p><h1>Settings</h1><p class="muted">Manage your account security and library-wide configuration.</p></div></section>
+<section class="settings-grid" aria-label="Library configuration">
+	<article class="settings-card">
+		<div class="settings-card-icon settings-icon-fine"><i class="fa-solid fa-receipt" aria-hidden="true"></i></div>
+		<div class="settings-card-copy"><p class="eyebrow">Circulation</p><h2>Fine rate</h2><p>The default overdue fine is $1.00 per day and is applied when a book is returned.</p></div>
+	</article>
+	<article class="settings-card">
+		<div class="settings-card-icon settings-icon-admin"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></div>
+		<div class="settings-card-copy"><p class="eyebrow">Access</p><h2>Administrator access</h2><p>Create additional administrator accounts from a terminal using:</p><code>flask --app app create-admin</code></div>
+	</article>
+	<article class="settings-card">
+		<div class="settings-card-icon settings-icon-database"><i class="fa-solid fa-database" aria-hidden="true"></i></div>
+		<div class="settings-card-copy"><p class="eyebrow">Infrastructure</p><h2>Database</h2><p>Connection settings are loaded from your environment configuration.</p></div>
+	</article>
+</section>
+
+<section class="settings-forms" aria-label="Account security settings">
+	<article class="settings-card settings-form-card">
+		<div class="settings-card-icon settings-icon-admin"><i class="fa-solid fa-user-pen" aria-hidden="true"></i></div>
+		<div class="settings-card-copy">
+			<p class="eyebrow">Account</p>
+			<h2>Change username</h2>
+			<form class="settings-form" method="post">
+				<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+				<input type="hidden" name="action" value="change_username">
+				<label>Username
+					<input type="text" name="username" value="{{ user.username }}" autocomplete="username" required>
+				</label>
+				<button class="button button-small" type="submit"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save username</button>
+			</form>
+		</div>
+	</article>
+
+	<article class="settings-card settings-form-card">
+		<div class="settings-card-icon settings-icon-fine"><i class="fa-solid fa-lock" aria-hidden="true"></i></div>
+		<div class="settings-card-copy">
+			<p class="eyebrow">Security</p>
+			<h2>Change password</h2>
+			<form class="settings-form" method="post">
+				<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+				<input type="hidden" name="action" value="change_password">
+				<label>Current password
+					<input type="password" name="current_password" autocomplete="current-password" required>
+				</label>
+				<label>New password
+					<input type="password" name="new_password" autocomplete="new-password" minlength="10" required>
+				</label>
+				<label>Confirm password
+					<input type="password" name="confirm_password" autocomplete="new-password" minlength="10" required>
+				</label>
+				<button class="button button-small" type="submit"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Update password</button>
+			</form>
+		</div>
+	</article>
+</section>
+{% endblock %}

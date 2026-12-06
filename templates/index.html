@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Dr. B. R. Ambedkar University Central Library Portal | Academic Project{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="home-page">
+  <section class="landing-hero">
+    <div class="home-container hero-grid">
+      <div class="hero-copy" data-reveal>
+        <p class="home-eyebrow"><span></span> ETCHERLA · SRIKAKULAM · ANDHRA PRADESH</p>
+        <h1>Welcome to the<br><span>Central Library</span></h1>
+        <p class="hero-intro">Discover Knowledge, Explore Research and Empower Your Academic Journey.</p>
+
+        <form class="home-search" action="{{ url_for('books.search_books') }}" method="get" role="search">
+          <label class="visually-hidden" for="homeBookSearch">Search by title, author, ISBN, or category</label>
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="homeBookSearch" type="search" name="q" placeholder="Search title, author, ISBN, publisher, or subject">
+          <button type="submit"><span>Search books</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </form>
+
+        <div class="hero-actions">
+          {% if current_user.get('user_id') %}
+            <a class="home-button home-button-primary" href="{{ url_for('dashboard') }}">Go to your dashboard <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            <a class="home-button home-button-quiet" href="{{ url_for('books.search_books') }}">Browse all books</a>
+          {% else %}
+            <a class="home-button home-button-primary" href="{{ url_for('books.search_books') }}">Explore the collection <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            <a class="home-button home-button-quiet" href="{{ url_for('auth.login') }}">Student Login</a>
+            <a class="home-button home-button-quiet" href="{{ url_for('auth.admin_login') }}"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Admin Login</a>
+            <a class="home-button home-button-quiet" href="#faculty-access">Faculty portal status</a>
+          {% endif %}
+        </div>
+        <div class="hero-note"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Search the library catalog without signing in</div>
+      </div>
+
+      <div class="hero-art" aria-label="Photograph of bookshelves in a university library" role="img" data-reveal>
+        <div class="art-glow"></div>
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="art-note note-top"><i class="fa-solid fa-sparkles" aria-hidden="true"></i> Make room for wonder</div>
+        <div class="art-book book-back"><span>IDEAS</span></div>
+        <div class="art-book book-mid"><span>DISCOVER</span></div>
+        <div class="art-book book-front"><span>YOUR NEXT READ</span><i class="fa-solid fa-book-open" aria-hidden="true"></i></div>
+        <div class="art-note note-bottom"><span class="note-dot"></span> A world of knowledge, in reach</div>
+      </div>
+    </div>
+    <div class="hero-bottom-line" aria-hidden="true"></div>
+  </section>
+
+  <section class="university-intro home-container" id="about-library">
+    <div class="intro-seal" aria-hidden="true"><i class="fa-solid fa-landmark"></i></div>
+    <div>
+      <p class="home-eyebrow">ABOUT THE LIBRARY</p>
+      <h2>Knowledge in service of learning and research</h2>
+      <p>This university-inspired academic project presents a central library experience for the Etcherla, Srikakulam campus. Explore the catalog, discover subject collections, and use the library services currently available in this system.</p>
+      <div class="intro-values"><span><i class="fa-solid fa-book-open" aria-hidden="true"></i> Learning</span><span><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Research</span><span><i class="fa-solid fa-users" aria-hidden="true"></i> Community</span></div>
+    </div>
+  </section>
+
+  <section class="home-container home-stats" aria-label="Library statistics">
+    <article class="home-stat" data-reveal>
+      <span class="home-stat-icon stat-purple"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+      <div><strong data-count="{{ stats.total_books }}">{{ stats.total_books }}</strong><span>Books in the collection</span></div>
+    </article>
+    <article class="home-stat" data-reveal>
+      <span class="home-stat-icon stat-blue"><i class="fa-solid fa-bookmark" aria-hidden="true"></i></span>
+      <div><strong data-count="{{ stats.available_books }}">{{ stats.available_books }}</strong><span>Copies available now</span></div>
+    </article>
+    <article class="home-stat" data-reveal>
+      <span class="home-stat-icon stat-cyan"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i></span>
+      <div><strong data-count="{{ stats.issued_books }}">{{ stats.issued_books }}</strong><span>Books currently issued</span></div>
+    </article>
+    <article class="home-stat" data-reveal>
+      <span class="home-stat-icon stat-rose"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
+      <div><strong data-count="{{ stats.total_members }}">{{ stats.total_members }}</strong><span>Registered students</span></div>
+    </article>
+    <article class="home-stat" data-reveal>
+      <span class="home-stat-icon stat-gold"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span>
+      <div><strong data-count="{{ stats.total_categories }}">{{ stats.total_categories }}</strong><span>Subject categories</span></div>
+    </article>
+  </section>
+
+  <section class="academic-resources" id="digital-resources">
+    <div class="home-container academic-resources-inner">
+      <div>
+        <p class="home-eyebrow">RESEARCH &amp; DIGITAL LEARNING</p>
+        <h2>Explore the collection</h2>
+        <p>Search books and browse subject categories in the live library catalog. Journal and digital-resource collections can be added when those records are configured in the database.</p>
+      </div>
+      <a class="home-button home-button-light" href="{{ url_for('books.search_books') }}">Open the OPAC <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </section>
+
+  <section class="home-section home-container" id="collection">
+    <div class="home-section-heading" data-reveal>
+      <div><p class="home-eyebrow">FRESH ON THE SHELVES</p><h2>Recently added</h2><p>New additions from the library catalog.</p></div>
+      <a class="home-text-link" href="{{ url_for('books.search_books') }}">Explore the collection <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    {% if recent_books %}
+      <div class="home-book-grid recent-grid">
+        {% for book in recent_books %}
+          <article class="home-book-card" data-reveal>
+            <a class="home-book-cover" href="{{ url_for('books.book_details', book_id=book.id) }}" aria-label="View {{ book.title }}">
+              <span class="cover-shape cover-shape-{{ loop.index0 % 4 }}"></span>
+              {% if book.isbn %}<img src="https://covers.openlibrary.org/b/isbn/{{ book.isbn|urlencode }}-M.jpg?default=false" alt="Cover of {{ book.title }}" loading="lazy"><span class="cover-fallback" hidden><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>{% else %}<span class="cover-fallback"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>{% endif %}
+              <span class="cover-category">{{ book.category or 'Library pick' }}</span>
+            </a>
+            <div class="home-book-info">
+              <p class="book-category">{{ book.category or 'From the collection' }}</p>
+              <h3><a href="{{ url_for('books.book_details', book_id=book.id) }}">{{ book.title }}</a></h3>
+              <p class="home-book-author">by {{ book.author }}</p>
+              <div class="home-book-meta"><span class="availability-dot {% if book.available_copies > 0 %}is-available{% endif %}"></span>{% if book.available_copies > 0 %}{{ book.available_copies }} available{% else %}Currently checked out{% endif %}</div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="home-empty" data-reveal><i class="fa-solid fa-book-open" aria-hidden="true"></i><div><h3>The collection is getting ready</h3><p>Recently added books will appear here as soon as they are in the catalog.</p></div></div>
+    {% endif %}
+  </section>
+
+  <section class="featured-band">
+    <div class="home-container">
+      <div class="home-section-heading" data-reveal>
+        <div><p class="home-eyebrow">READER FAVORITES</p><h2>Popular in the library</h2><p>Books readers have been checking out most often.</p></div>
+        <a class="home-text-link" href="{{ url_for('books.search_books') }}">Browse all books <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      {% if featured_books %}
+        <div class="home-book-grid featured-grid">
+          {% for book in featured_books %}
+            <article class="featured-book-card" data-reveal>
+              <a class="featured-cover" href="{{ url_for('books.book_details', book_id=book.id) }}" aria-label="View {{ book.title }}">
+                {% if book.isbn %}<img src="https://covers.openlibrary.org/b/isbn/{{ book.isbn|urlencode }}-M.jpg?default=false" alt="Cover of {{ book.title }}" loading="lazy"><span class="cover-fallback" hidden><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>{% else %}<span class="cover-fallback"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>{% endif %}
+                <span class="featured-rank"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> Reader favorite</span>
+              </a>
+              <div class="featured-book-info"><p>{{ book.category or 'Featured read' }}</p><h3><a href="{{ url_for('books.book_details', book_id=book.id) }}">{{ book.title }}</a></h3><span>by {{ book.author }}</span><div class="featured-book-bottom"><span class="availability-dot {% if book.available_copies > 0 %}is-available{% endif %}"></span>{% if book.available_copies > 0 %}Available{% else %}On loan{% endif %}<a href="{{ url_for('books.book_details', book_id=book.id) }}" aria-label="Details for {{ book.title }}"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div></div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="home-empty" data-reveal><i class="fa-solid fa-book-open" aria-hidden="true"></i><div><h3>No featured books yet</h3><p>Books will be highlighted here as the library collection grows.</p></div></div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="home-section home-container" id="categories">
+    <div class="home-section-heading" data-reveal>
+      <div><p class="home-eyebrow">FOLLOW YOUR CURIOSITY</p><h2>Explore by category</h2><p>Start with a subject, then see where it takes you.</p></div>
+    </div>
+    {% if categories %}
+      <div class="category-grid">
+        {% for category in categories %}
+          <a class="home-category-card" href="{{ url_for('books.search_books', category=category.category) }}" data-reveal>
+            <span class="category-icon category-icon-{{ loop.index0 % 5 }}"><i class="fa-solid {% if loop.index0 % 5 == 0 %}fa-flask{% elif loop.index0 % 5 == 1 %}fa-laptop-code{% elif loop.index0 % 5 == 2 %}fa-landmark{% elif loop.index0 % 5 == 3 %}fa-feather-pointed{% else %}fa-atom{% endif %}" aria-hidden="true"></i></span>
+            <span class="category-copy"><strong>{{ category.category }}</strong><small>{{ category.book_count }} {% if category.book_count == 1 %}book{% else %}books{% endif %}</small></span>
+            <i class="fa-solid fa-arrow-right category-arrow" aria-hidden="true"></i>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="home-empty" data-reveal><i class="fa-solid fa-layer-group" aria-hidden="true"></i><div><h3>Categories will show up here</h3><p>Add categories to books in the catalog to help readers discover them.</p></div></div>
+    {% endif %}
+  </section>
+
+  <section class="services-band" id="services">
+    <div class="home-container">
+      <div class="home-section-heading" data-reveal>
+        <div><p class="home-eyebrow">MORE THAN A BOOKSHELF</p><h2>Made for your reading life</h2><p>Everything you need to find, borrow, and keep track of your next read.</p></div>
+      </div>
+      <div class="service-grid">
+        <article class="service-card" data-reveal><span class="service-icon"><i class="fa-solid fa-compass" aria-hidden="true"></i></span><h3>Discover with ease</h3><p>Search by title, author, ISBN, or subject and see availability before you visit.</p><a href="{{ url_for('books.search_books') }}">Explore books <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></article>
+        <article class="service-card" data-reveal><span class="service-icon service-icon-blue"><i class="fa-solid fa-book-open-reader" aria-hidden="true"></i></span><h3>Your library, organized</h3><p>Members can review current loans, due dates, and reservations from one place.</p>{% if current_user.get('user_id') %}<a href="{{ url_for('dashboard') }}">Open dashboard <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{% else %}<a href="{{ url_for('auth.login') }}">Member sign in <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{% endif %}</article>
+        <article class="service-card" data-reveal><span class="service-icon service-icon-cyan"><i class="fa-solid fa-bookmark" aria-hidden="true"></i></span><h3>Stay in the know</h3><p>Reserve an unavailable title and keep up with your reading list and account.</p>{% if current_user.get('user_id') %}<a href="{{ url_for('student.my_books') if current_user.get('role') == 'student' else url_for('books.manage_books') }}">Go to your books <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{% else %}<a href="{{ url_for('auth.register') }}">Join the library <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{% endif %}</article>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-container membership-notice-grid">
+    <article id="membership" class="membership-card">
+      <span class="service-icon"><i class="fa-solid fa-id-card" aria-hidden="true"></i></span>
+      <p class="home-eyebrow">MEMBERSHIP</p>
+      <h2>Student library access</h2>
+      <p>Student accounts can search the collection, view loans, and manage reservations. Registration uses the existing student membership workflow.</p>
+      <a class="home-text-link" href="{{ url_for('auth.register') }}">Student membership <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </article>
+    <article id="notices" class="membership-card">
+      <span class="service-icon service-icon-blue"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span>
+      <p class="home-eyebrow">LIBRARY NOTICES</p>
+      <h2>Announcements</h2>
+      <p>Notices are not yet stored in the current database. Official hours, circulars, and contact information should be added only after verification.</p>
+      <a class="home-text-link" href="#contact">Project information <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </article>
+    <article id="faculty-access" class="membership-card">
+      <span class="service-icon service-icon-cyan"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i></span>
+      <p class="home-eyebrow">FACULTY PORTAL</p>
+      <h2>Faculty access is not configured</h2>
+      <p>The existing database supports student, staff, and administrator accounts; a faculty role and faculty dashboard are not currently available.</p>
+    </article>
+  </section>
+
+  <section class="home-section home-container testimonials-section">
+    <div class="home-section-heading" data-reveal>
+      <div><p class="home-eyebrow">FROM OUR READING COMMUNITY</p><h2>Readers’ notes</h2><p>Thoughts shared by library members.</p></div>
+    </div>
+    {% if testimonials %}
+      <div class="testimonial-grid">
+        {% for testimonial in testimonials %}
+          <article class="testimonial-card" data-reveal>
+            <div class="testimonial-stars" aria-label="{{ testimonial.rating }} out of 5 stars">{% for star in range(testimonial.rating|int) %}<i class="fa-solid fa-star" aria-hidden="true"></i>{% endfor %}</div>
+            <blockquote>{{ testimonial.review_text }}</blockquote>
+            <div class="testimonial-author"><span class="testimonial-avatar">{{ testimonial.reviewer_name[:1]|upper }}</span><span><strong>{{ testimonial.reviewer_name }}</strong><small>Reader · {{ testimonial.book_title }}</small></span></div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="testimonial-empty" data-reveal><span><i class="fa-regular fa-comment-dots" aria-hidden="true"></i></span><div><strong>Your reading story belongs here.</strong><p>Approved member reviews will appear here when they are shared with the library.</p></div></div>
+    {% endif %}
+  </section>
+
+  <section class="home-cta">
+    <div class="home-container home-cta-inner" data-reveal>
+      <div><p class="home-eyebrow">YOUR NEXT CHAPTER STARTS HERE</p><h2>There’s always more to discover.</h2><p>Browse the collection and find a book that opens up a new idea.</p></div>
+      <a class="home-button home-button-light" href="{{ url_for('books.search_books') }}">Explore the collection <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </section>
+
+  <footer class="home-footer" id="contact">
+    <div class="home-container footer-top">
+      <a class="footer-brand" href="{{ url_for('index') }}"><span class="brand-mark"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span><span>Central Library Portal<small>Academic project · Not an official university website</small></span></a>
+      <div class="footer-links"><a href="{{ url_for('books.search_books') }}">OPAC – Search books</a><a href="{{ url_for('auth.login') }}">Student sign in</a><a href="{{ url_for('auth.admin_login') }}">Administrator sign in</a></div>
+    </div>
+    <div class="home-container footer-bottom"><span>© <span data-current-year></span> Central Library Portal · Academic project</span><span>University-inspired concept. Not an official university website.</span></div>
+  </footer>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/index.js') }}" defer></script>
+{% endblock %}

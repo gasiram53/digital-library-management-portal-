@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}OPAC – Search Books | Central Library Portal{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="eyebrow">ONLINE PUBLIC ACCESS CATALOGUE</p><h1>Search library books</h1><p class="muted">Find titles by name, author, ISBN, publisher, or subject category.</p></div>
+</section>
+
+<form class="catalog-toolbar" method="get" action="{{ url_for('books.search_books') }}" role="search">
+  <label class="catalog-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span class="visually-hidden">Search the catalog</span><input type="search" name="q" value="{{ search }}" placeholder="Title, author, ISBN, publisher, or subject"></label>
+  <label><span class="visually-hidden">Filter by category</span><select name="category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category.category }}" {% if selected_category == category.category %}selected{% endif %}>{{ category.category }}</option>{% endfor %}</select></label>
+  <label><span class="visually-hidden">Filter by publisher</span><select name="publisher"><option value="">All publishers</option>{% for publisher in publishers %}<option value="{{ publisher.publisher }}" {% if selected_publisher == publisher.publisher %}selected{% endif %}>{{ publisher.publisher }}</option>{% endfor %}</select></label>
+  <label><span class="visually-hidden">Filter by availability</span><select name="availability"><option value="">Any availability</option><option value="available" {% if selected_availability == 'available' %}selected{% endif %}>Available now</option><option value="unavailable" {% if selected_availability == 'unavailable' %}selected{% endif %}>Currently issued</option></select></label>
+  <label><span class="visually-hidden">Sort results</span><select name="sort"><option value="relevance" {% if selected_sort == 'relevance' %}selected{% endif %}>Title (A–Z)</option><option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Recently added</option></select></label>
+  <button class="button" type="submit">Search</button>
+</form>
+
+<div class="catalog-summary"><span><strong>{{ total_results }}</strong> matching {% if total_results == 1 %}book{% else %}books{% endif %}{% if total_results %} · Page {{ page }} of {{ total_pages }}{% endif %}</span>{% if search or selected_category or selected_publisher or selected_availability or selected_sort != 'relevance' %}<a href="{{ url_for('books.search_books') }}">Clear filters</a>{% endif %}</div>
+
+{% if books %}
+  <div class="reader-book-grid">
+    {% for book in books %}
+      <article class="reader-book-card">
+        <a class="reader-book-cover" href="{{ url_for('books.book_details', book_id=book.id) }}" aria-label="View {{ book.title }}">
+          {% if book.isbn %}<img src="https://covers.openlibrary.org/b/isbn/{{ book.isbn|urlencode }}-M.jpg?default=false" alt="Cover of {{ book.title }}" loading="lazy"><span class="reader-cover-fallback" hidden><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>{% else %}<span class="reader-cover-fallback"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>{% endif %}
+          <span class="cover-category">{{ book.category or 'Library collection' }}</span>
+        </a>
+        <div class="reader-book-info">
+          <p class="eyebrow">{{ book.category or 'Library collection' }}</p>
+          <h2><a href="{{ url_for('books.book_details', book_id=book.id) }}">{{ book.title }}</a></h2>
+          <p class="book-author">by {{ book.author }}</p>
+          <p class="book-meta">{% if book.publisher %}{{ book.publisher }}{% else %}Publisher not listed{% endif %}{% if book.publication_year %} · {{ book.publication_year }}{% endif %}<br>{% if book.isbn %}ISBN {{ book.isbn }}{% else %}ISBN not listed{% endif %}{% if book.shelf_number %} · Shelf {{ book.shelf_number }}{% endif %}</p>
+          <div class="book-bottom"><span class="availability {% if book.available_copies > 0 %}available{% else %}unavailable{% endif %}"><i class="fa-solid fa-circle" aria-hidden="true"></i>{% if book.available_copies > 0 %}{{ book.available_copies }} available{% else %}Currently checked out{% endif %}</span><a class="text-action" href="{{ url_for('books.book_details', book_id=book.id) }}">Details <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state" role="status"><strong>No books found.</strong><p>Try a different title, author, ISBN, publisher, or subject category.</p><a class="button button-outline" href="{{ url_for('books.search_books') }}">View all books</a></div>
+{% endif %}
+{% if total_pages > 1 %}
+  <nav class="catalog-pagination" aria-label="Catalog pages">
+    {% if page > 1 %}<a class="button button-outline" href="{{ url_for('books.search_books', q=search, category=selected_category, publisher=selected_publisher, availability=selected_availability, sort=selected_sort, page=page - 1) }}">Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ total_pages }}</span>
+    {% if page < total_pages %}<a class="button button-outline" href="{{ url_for('books.search_books', q=search, category=selected_category, publisher=selected_publisher, availability=selected_availability, sort=selected_sort, page=page + 1) }}">Next</a>{% endif %}
+  </nav>
+{% endif %}
+{% endblock %}

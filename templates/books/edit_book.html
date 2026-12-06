@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Edit book | Digital Library{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">Collection</p><h1>Edit book</h1></div><a class="text-action" href="{{ url_for('books.manage_books') }}">&#8592; Back to books</a></section>
+<form class="form-panel form-wide" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+	<div class="form-grid"><label>Title<input name="title" value="{{ book.title }}" required></label><label>Author<input name="author" value="{{ book.author }}" required></label><label>ISBN<input name="isbn" value="{{ book.isbn or '' }}"></label><label>Category<input name="category" value="{{ book.category or '' }}"></label><label>Publisher<input name="publisher" value="{{ book.publisher or '' }}"></label><label>Publication year<input name="publication_year" type="number" min="1000" max="2100" value="{{ book.publication_year or '' }}"></label><label>Total copies<input name="total_copies" type="number" min="1" value="{{ book.total_copies }}" required></label><label>Shelf number<input name="shelf_number" value="{{ book.shelf_number or '' }}"></label></div>
+	<p class="form-note">{{ book.available_copies }} copies are currently available.</p><label>Description<textarea name="description" rows="4">{{ book.description or '' }}</textarea></label><button class="button" type="submit">Save changes</button>
+</form>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Database unavailable | Digital Library{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-intro">
+    <p class="eyebrow">Connection needed</p>
+    <h1>Library services are temporarily unavailable.</h1>
+    <p>Check that MySQL is running and that the database connection settings are correct, then try again.</p>
+  </div>
+  <div class="form-panel">
+    <h2>Database setup</h2>
+    <p class="muted">Set <code>MYSQL_HOST</code>, <code>MYSQL_PORT</code>, <code>MYSQL_USER</code>, <code>MYSQL_PASSWORD</code>, and <code>MYSQL_DATABASE</code> in your environment or local <code>.env</code> file.</p>
+    <a class="button button-outline" href="{{ url_for('index') }}">Return home</a>
+  </div>
+</section>
+{% endblock %}

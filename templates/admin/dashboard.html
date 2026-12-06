@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard | Digital Library{% endblock %}
+{% block content %}
+<section class="page-heading dashboard-heading">
+	<div><p class="eyebrow">Library administration</p><h1>Welcome back, {{ current_user.get('name', 'Administrator').split(' ')[0] }}.</h1><p class="muted">Here is what is happening across your library today.</p></div>
+	<div class="button-row"><a class="button button-quiet" href="{{ url_for('issue.manage_issues') }}"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i> Issue a book</a><a class="button" href="{{ url_for('books.add_book') }}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add a book</a></div>
+</section>
+<section class="stat-grid dashboard-stats" aria-label="Library statistics">
+	<article class="stat"><span class="stat-icon stat-blue"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span><span class="stat-label">Book titles</span><strong>{{ stats.books }}</strong><a href="{{ url_for('books.manage_books') }}">View collection <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></article>
+	<article class="stat"><span class="stat-icon stat-cyan"><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i></span><span class="stat-label">Available copies</span><strong>{{ stats.available_books }}</strong><a href="{{ url_for('books.manage_books') }}">Check inventory <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></article>
+	<article class="stat"><span class="stat-icon stat-green"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i></span><span class="stat-label">Books issued</span><strong>{{ stats.issued_books }}</strong><a href="{{ url_for('issue.manage_issues') }}">Manage lending <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></article>
+	<article class="stat"><span class="stat-icon stat-orange"><i class="fa-solid fa-users" aria-hidden="true"></i></span><span class="stat-label">Students</span><strong>{{ stats.students }}</strong><a href="{{ url_for('students.manage_students') }}">Manage members <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></article>
+	<article class="stat"><span class="stat-icon stat-red"><i class="fa-solid fa-clock" aria-hidden="true"></i></span><span class="stat-label">Overdue books</span><strong>{{ stats.overdue_books }}</strong><a href="{{ url_for('returns.return_book_page') }}">Review returns <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></article>
+	<article class="stat"><span class="stat-icon stat-navy"><i class="fa-solid fa-coins" aria-hidden="true"></i></span><span class="stat-label">Fine collection</span><strong>${{ "%.2f"|format(stats.fine_collection) }}</strong><a href="{{ url_for('fines.fine_management') }}">Open fines <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></article>
+</section>
+<section class="dashboard-grid">
+	<article class="panel chart-panel"><div class="section-heading"><div><p class="eyebrow">Circulation</p><h2>Monthly issues</h2></div><span class="panel-period">Last 6 months</span></div><div class="chart-wrap"><canvas id="monthlyIssuesChart" aria-label="Book issues by month" role="img"></canvas></div><script type="application/json" id="monthlyIssuesData">{{ months|tojson }}</script></article>
+	<article class="panel popular-panel"><div class="section-heading"><div><p class="eyebrow">Reader favorites</p><h2>Popular books</h2></div><a href="{{ url_for('reports.reports') }}" class="panel-link">View reports <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+		{% if popular_books %}<ol class="popular-list">{% for book in popular_books %}<li><span class="popular-rank">{{ "%02d"|format(loop.index) }}</span><div class="popular-copy"><strong>{{ book.title }}</strong><small>{{ book.author }}</small></div><span class="popular-count">{{ book.loans }} <small>loans</small></span></li>{% endfor %}</ol>{% else %}<p class="empty-state">Popular titles will appear after books are issued.</p>{% endif %}
+	</article>
+</section>
+<section class="dashboard-grid dashboard-grid-lower">
+	<article class="panel table-panel"><div class="section-heading"><div><p class="eyebrow">Latest activity</p><h2>Recent issues</h2></div><a href="{{ url_for('issue.manage_issues') }}" class="panel-link">All issues <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+		{% if latest %}<div class="table-wrap"><table><thead><tr><th>Member</th><th>Book</th><th>Issue date</th><th>Due date</th><th>Status</th></tr></thead><tbody>{% for loan in latest %}<tr><td><strong>{{ loan.student_name }}</strong></td><td>{{ loan.book_title }}</td><td>{{ loan.issue_date }}</td><td>{{ loan.due_date }}</td><td><span class="status status-{{ loan.status|lower }}">{{ loan.status }}</span></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty-state">No lending activity yet.</p>{% endif %}
+	</article>
+	<article class="panel returns-panel"><div class="section-heading"><div><p class="eyebrow">Collection activity</p><h2>Recent returns</h2></div><a href="{{ url_for('returns.return_book_page') }}" class="panel-link">View returns <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+		{% if recent_returns %}<ul class="return-list">{% for item in recent_returns %}<li><span class="return-icon"><i class="fa-solid fa-arrow-turn-down" aria-hidden="true"></i></span><div class="return-copy"><strong>{{ item.book_title }}</strong><small>{{ item.student_name }} · {{ item.return_date }}</small></div><span class="return-fine">{% if item.fine_amount %}${{ "%.2f"|format(item.fine_amount) }}{% else %}Clear{% endif %}</span></li>{% endfor %}</ul>{% else %}<p class="empty-state">Completed returns will appear here.</p>{% endif %}
+	</article>
+</section>
+{% endblock %}
+{% block page_scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" defer></script><script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>{% endblock %}

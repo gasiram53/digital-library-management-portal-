@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% block title %}Issue Book Management | Digital Library{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/issue_book.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="issue-page">
+	<header class="issue-page-header">
+		<div class="issue-heading-copy">
+			<nav class="issue-breadcrumb" aria-label="Breadcrumb">
+				<ol>
+					<li><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+					<li><span>Circulation</span></li>
+					<li aria-current="page">Issue Book</li>
+				</ol>
+			</nav>
+			<p class="issue-eyebrow">CIRCULATION DESK</p>
+			<h1>Issue Book Management</h1>
+			<p>Manage book circulation, student borrowing and issue transactions.</p>
+		</div>
+		<div class="issue-header-actions">
+			<div class="issue-clock" aria-label="Current date and time">
+				<span class="issue-clock-icon"><i class="fa-regular fa-clock" aria-hidden="true"></i></span>
+				<span><time datetime="{{ today.isoformat() }}">{{ today.strftime('%d %b %Y') }}</time><strong id="issueLiveClock"></strong></span>
+			</div>
+			<a class="button issue-primary-action" href="#issueForm"><i class="fa-solid fa-plus" aria-hidden="true"></i> New book issue</a>
+			<a class="button button-quiet issue-return-link" href="{{ url_for('returns.return_book_page') }}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Process return</a>
+		</div>
+	</header>
+
+	<section class="issue-stat-grid" aria-label="Issue statistics">
+		<article class="issue-stat issue-stat-total">
+			<span class="issue-stat-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+			<div class="issue-stat-copy"><span>Total books issued</span><strong>{{ stats.total_issued }}</strong><small>All issue transactions</small></div>
+			<span class="issue-stat-decoration" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+		</article>
+		<article class="issue-stat issue-stat-active">
+			<span class="issue-stat-icon"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i></span>
+			<div class="issue-stat-copy"><span>Currently issued</span><strong>{{ stats.currently_issued }}</strong><small>Within the loan period</small></div>
+			<span class="issue-stat-decoration" aria-hidden="true"><i class="fa-solid fa-arrow-right-arrow-left"></i></span>
+		</article>
+		<article class="issue-stat issue-stat-available">
+			<span class="issue-stat-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span>
+			<div class="issue-stat-copy"><span>Available copies</span><strong>{{ stats.available_books }}</strong><small>Ready to be borrowed</small></div>
+			<span class="issue-stat-decoration" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
+		</article>
+		<article class="issue-stat issue-stat-overdue">
+			<span class="issue-stat-icon"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
+			<div class="issue-stat-copy"><span>Overdue books</span><strong>{{ stats.overdue_books }}</strong><small>Require return follow-up</small></div>
+			<span class="issue-stat-decoration" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></span>
+		</article>
+	</section>
+
+	<section class="issue-form-card" aria-labelledby="issueFormTitle">
+		<div class="issue-section-heading">
+			<span class="issue-section-icon"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i></span>
+			<div><p class="issue-eyebrow">NEW TRANSACTION</p><h2 id="issueFormTitle">Issue a book</h2><p>Choose an eligible student and an available copy to start a loan.</p></div>
+			<span class="issue-loan-rule"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Standard loan period · {{ loan_period_days }} days</span>
+		</div>
+
+		<form id="issueForm" class="issue-form" method="post" action="{{ url_for('issue.manage_issues') }}" data-confirm="Confirm issuing this book to the selected student?" data-loan-duration="{{ loan_period_days }}">
+			<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+			<div class="issue-form-columns">
+				<section class="issue-form-section" aria-labelledby="studentSectionTitle">
+					<div class="issue-form-section-heading"><span>01</span><div><h3 id="studentSectionTitle">Student information</h3><p>Find an active student account.</p></div></div>
+					<label class="issue-field-label" for="studentSearch">Search students</label>
+					<div class="issue-input-wrap"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="studentSearch" type="search" autocomplete="off" placeholder="Name, ID, department, or email" aria-controls="studentId"></div>
+					<label class="issue-field-label" for="studentId">Student account <span aria-hidden="true">*</span></label>
+					<select id="studentId" name="student_id" required>
+						<option value="">Choose a student</option>
+						{% for student in students %}
+						<option value="{{ student.id }}"
+							data-search="{{ [student.name, student.department or '', student.username or '', student.roll_number or '', student.email, student.id|string]|join(' ')|lower }}"
+							data-student-name="{{ student.name }}"
+							data-roll-number="{{ student.roll_number or '' }}"
+							data-department="{{ student.department or '' }}"
+							data-email="{{ student.email }}"
+							data-phone="{{ student.phone or '' }}">
+							{{ student.roll_number or ('Student #' ~ student.id) }} · {{ student.name }} · {{ student.department or 'Department not listed' }}
+						</option>
+						{% endfor %}
+					</select>
+					<p class="issue-empty-hint" id="studentSearchEmpty" hidden>No active students match this search.</p>
+					<div class="issue-live-details" id="studentDetails" aria-live="polite" hidden>
+						<div class="issue-live-details-heading"><span class="issue-detail-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span><div><strong data-student-name>Student name</strong><small>Selected borrower</small></div></div>
+						<dl>
+							<div><dt>Registration</dt><dd data-student-roll>—</dd></div>
+							<div><dt>Department</dt><dd data-student-department>—</dd></div>
+							<div><dt>Email address</dt><dd data-student-email>—</dd></div>
+							<div><dt>Contact number</dt><dd data-student-phone>—</dd></div>
+						</dl>
+					</div>
+				</section>
+
+				<section class="issue-form-section" aria-labelledby="bookSectionTitle">
+					<div class="issue-form-section-heading"><span>02</span><div><h3 id="bookSectionTitle">Book information</h3><p>Only available titles can be issued.</p></div></div>
+					<label class="issue-field-label" for="bookSearch">Search the catalog</label>
+					<div class="issue-input-wrap"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="bookSearch" type="search" autocomplete="off" placeholder="Title, author, ISBN, or category" aria-controls="bookId"></div>
+					<label class="issue-field-label" for="bookId">Book title <span aria-hidden="true">*</span></label>
+					<select id="bookId" name="book_id" required>
+						<option value="">Choose a book</option>
+						{% for book in books %}
+						<option value="{{ book.id }}" {% if book.available_copies < 1 %}disabled{% endif %}
+							data-search="{{ [book.title, book.author, book.isbn or '', book.category or '', book.id|string]|join(' ')|lower }}"
+							data-book-title="{{ book.title }}"
+							data-book-author="{{ book.author }}"
+							data-book-isbn="{{ book.isbn or '' }}"
+							data-book-category="{{ book.category or '' }}"
+							data-book-copies="{{ book.available_copies }}">
+							{{ book.title }} · {{ book.available_copies }} available
+						</option>
+						{% endfor %}
+					</select>
+					<p class="issue-empty-hint" id="bookSearchEmpty" hidden>No books match this search.</p>
+					<div class="issue-live-details issue-book-details" id="bookDetails" aria-live="polite" hidden>
+						<div class="issue-live-details-heading"><span class="issue-detail-icon issue-book-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span><div><strong data-book-title>Book title</strong><small data-book-author>Author</small></div><span class="issue-availability"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Available</span></div>
+						<dl>
+							<div><dt>Book ID</dt><dd data-book-id>—</dd></div>
+							<div><dt>ISBN</dt><dd data-book-isbn>—</dd></div>
+							<div><dt>Category</dt><dd data-book-category>—</dd></div>
+							<div><dt>Available copies</dt><dd data-book-copies>—</dd></div>
+							<div><dt>Book status</dt><dd data-book-status>—</dd></div>
+						</dl>
+					</div>
+				</section>
+			</div>
+
+			<section class="issue-details-section" aria-labelledby="issueDetailsTitle">
+				<div class="issue-form-section-heading"><span>03</span><div><h3 id="issueDetailsTitle">Issue details</h3><p>Due date is calculated using the standard {{ loan_period_days }}-day loan period.</p></div></div>
+				<div class="issue-detail-fields">
+					<label>Issue date<input id="issueDate" type="date" value="{{ today.isoformat() }}" readonly aria-readonly="true"></label>
+					<label>Due date<input id="dueDate" name="due_date" type="date" value="{{ default_due.isoformat() }}" min="{{ today.isoformat() }}" readonly aria-readonly="true" required></label>
+					<label>Librarian<input value="{{ librarian_name }}" readonly aria-readonly="true"></label>
+				</div>
+			</section>
+
+			<div class="issue-form-footer">
+				<p><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Availability and student eligibility are verified again before the transaction is saved.</p>
+				<div class="issue-form-actions">
+					<button class="button button-quiet" type="reset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Clear form</button>
+					<button class="button issue-primary-action" id="confirmIssueButton" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i> Confirm issue</button>
+				</div>
+			</div>
+		</form>
+	</section>
+
+	<section class="issue-history-card" aria-labelledby="issueHistoryTitle">
+		<div class="issue-history-heading">
+			<div><p class="issue-eyebrow">CIRCULATION RECORDS</p><h2 id="issueHistoryTitle">Issue history <span>{{ issue_total }}</span></h2><p>Search, filter, and review book issue transactions.</p></div>
+		</div>
+		<form class="issue-filter-bar" method="get" action="{{ url_for('issue.manage_issues') }}">
+			<label class="issue-filter-search"><span>Search transactions</span><span class="issue-input-wrap"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" name="q" value="{{ search }}" placeholder="Student, book, author, or ID"></span></label>
+			<label><span>Department</span><select name="department"><option value="">All departments</option>{% for item in departments %}<option value="{{ item.department }}" {% if selected_department == item.department %}selected{% endif %}>{{ item.department }}</option>{% endfor %}</select></label>
+			<label><span>Status</span><select name="status"><option value="">All statuses</option><option value="Issued" {% if selected_status == 'Issued' %}selected{% endif %}>Issued</option><option value="Overdue" {% if selected_status == 'Overdue' %}selected{% endif %}>Overdue</option><option value="Returned" {% if selected_status == 'Returned' %}selected{% endif %}>Returned</option></select></label>
+			<label><span>From issue date</span><input type="date" name="date_from" value="{{ date_from.isoformat() if date_from else '' }}"></label>
+			<label><span>To issue date</span><input type="date" name="date_to" value="{{ date_to.isoformat() if date_to else '' }}"></label>
+			<label><span>Rows</span><select name="page_size"><option value="10" {% if page_size == 10 %}selected{% endif %}>10</option><option value="25" {% if page_size == 25 %}selected{% endif %}>25</option><option value="50" {% if page_size == 50 %}selected{% endif %}>50</option></select></label>
+			<input type="hidden" name="sort" value="{{ sort }}">
+			<input type="hidden" name="direction" value="{{ direction }}">
+			<div class="issue-filter-actions"><button class="button issue-filter-submit" type="submit"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Apply</button><a class="button button-quiet" href="{{ url_for('issue.manage_issues') }}">Reset</a></div>
+		</form>
+
+		{% if issues %}
+		<div class="table-wrap issue-table-wrap">
+			<table class="issue-table">
+				<thead><tr>
+					<th aria-sort="{% if sort == 'issue_id' %}{{ 'ascending' if direction == 'ASC' else 'descending' }}{% else %}none{% endif %}"><a href="{{ sort_urls.issue_id }}">Issue ID <i class="fa-solid fa-sort" aria-hidden="true"></i></a></th>
+					<th>Student ID</th>
+					<th aria-sort="{% if sort == 'student' %}{{ 'ascending' if direction == 'ASC' else 'descending' }}{% else %}none{% endif %}"><a href="{{ sort_urls.student }}">Student <i class="fa-solid fa-sort" aria-hidden="true"></i></a></th>
+					<th aria-sort="{% if sort == 'book' %}{{ 'ascending' if direction == 'ASC' else 'descending' }}{% else %}none{% endif %}"><a href="{{ sort_urls.book }}">Book / author <i class="fa-solid fa-sort" aria-hidden="true"></i></a></th>
+					<th aria-sort="{% if sort == 'issue_date' %}{{ 'ascending' if direction == 'ASC' else 'descending' }}{% else %}none{% endif %}"><a href="{{ sort_urls.issue_date }}">Issue date <i class="fa-solid fa-sort" aria-hidden="true"></i></a></th>
+					<th aria-sort="{% if sort == 'due_date' %}{{ 'ascending' if direction == 'ASC' else 'descending' }}{% else %}none{% endif %}"><a href="{{ sort_urls.due_date }}">Due date <i class="fa-solid fa-sort" aria-hidden="true"></i></a></th>
+					<th aria-sort="{% if sort == 'status' %}{{ 'ascending' if direction == 'ASC' else 'descending' }}{% else %}none{% endif %}"><a href="{{ sort_urls.status }}">Status <i class="fa-solid fa-sort" aria-hidden="true"></i></a></th>
+					<th>Actions</th>
+				</tr></thead>
+				<tbody>
+					{% for issue in issues %}
+					<tr
+						data-issue-id="{{ issue.id }}"
+						data-student-id="{{ issue.student_id }}"
+						data-student-registration="{{ issue.roll_number or '' }}"
+						data-student-name="{{ issue.student_name }}"
+						data-student-department="{{ issue.department or '' }}"
+						data-student-email="{{ issue.student_email or '' }}"
+						data-student-phone="{{ issue.student_phone or '' }}"
+						data-book-id="{{ issue.book_id }}"
+						data-book-title="{{ issue.book_title }}"
+						data-book-author="{{ issue.author }}"
+						data-book-isbn="{{ issue.isbn or '' }}"
+						data-book-category="{{ issue.category or '' }}"
+						data-issue-date="{{ issue.issue_date }}"
+						data-due-date="{{ issue.due_date }}"
+						data-return-date="{{ issue.return_date or '' }}"
+						data-status="{{ issue.status }}"
+						data-librarian="{{ issue.librarian_name or '—' }}">
+						<td><strong class="issue-id">#{{ issue.id }}</strong></td>
+						<td><span class="issue-registration">{{ issue.roll_number or '—' }}</span><small>User #{{ issue.student_id }}</small></td>
+						<td><strong>{{ issue.student_name }}</strong><small>{{ issue.department or 'Department not listed' }}</small></td>
+						<td><strong>{{ issue.book_title }}</strong><small>{{ issue.author }}</small></td>
+						<td>{{ issue.issue_date }}</td>
+						<td>{{ issue.due_date }}</td>
+						<td><span class="issue-status issue-status-{{ issue.status|lower }}">{{ issue.status }}</span></td>
+						<td><div class="issue-row-actions">
+							<button class="issue-icon-action" type="button" data-view-issue aria-label="View issue #{{ issue.id }}" title="View issue"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+							{% if issue.status in ('Issued', 'Overdue') %}<form method="post" action="{{ url_for('returns.process_return', issue_id=issue.id) }}" data-confirm="Confirm that this book has been returned?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="issue-return-action" type="submit"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Return</button></form>{% endif %}
+						</div></td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+		<div class="issue-table-footer">
+			<p>Showing <strong>{{ first_result }}–{{ last_result }}</strong> of <strong>{{ issue_total }}</strong> transactions</p>
+			<nav class="issue-pagination" aria-label="Issue history pages">
+				{% if pagination_urls.previous %}<a href="{{ pagination_urls.previous }}" aria-label="Previous page"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span>Previous</span></a>{% else %}<span class="is-disabled"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span>Previous</span></span>{% endif %}
+				<span>Page <strong>{{ page }}</strong> of <strong>{{ page_count }}</strong></span>
+				{% if pagination_urls.next %}<a href="{{ pagination_urls.next }}" aria-label="Next page"><span>Next</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>{% else %}<span class="is-disabled"><span>Next</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>{% endif %}
+			</nav>
+		</div>
+		{% else %}
+		<div class="issue-empty-state"><span><i class="fa-solid fa-book-open" aria-hidden="true"></i></span><div><h3>No matching issue records</h3><p>Try changing your filters, or create a new book issue above.</p></div></div>
+		{% endif %}
+	</section>
+</div>
+
+<dialog class="issue-details-dialog" id="issueDetailsDialog" aria-labelledby="issueDialogTitle"{% if receipt %} data-open-receipt="true"{% endif %}>
+	<div class="issue-dialog-header">
+		<div><p class="issue-eyebrow">CENTRAL LIBRARY · CIRCULATION</p><h2 id="issueDialogTitle">Issue transaction</h2></div>
+		<button class="issue-icon-action" type="button" data-close-issue-dialog aria-label="Close issue details"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+	</div>
+	<div class="issue-receipt-banner"><span><i class="fa-solid fa-receipt" aria-hidden="true"></i></span><div><strong id="issueDialogBookTitle">{% if receipt %}{{ receipt.book_title }}{% else %}Book title{% endif %}</strong><small id="issueDialogBookAuthor">{% if receipt %}{{ receipt.author }}{% else %}Author{% endif %}</small></div><span id="issueDialogStatus" class="issue-status{% if receipt %} issue-status-{{ receipt.status|lower }}{% endif %}">{% if receipt %}{{ receipt.status }}{% else %}Status{% endif %}</span></div>
+	<dl class="issue-dialog-details">
+		<div><dt>Issue ID</dt><dd id="issueDialogId">{% if receipt %}#{{ receipt.id }}{% else %}—{% endif %}</dd></div>
+		<div><dt>Student</dt><dd id="issueDialogStudent">{% if receipt %}{{ receipt.student_name }}{% else %}—{% endif %}</dd></div>
+		<div><dt>Registration number</dt><dd id="issueDialogRegistration">{% if receipt %}{{ receipt.roll_number or '—' }}{% else %}—{% endif %}</dd></div>
+		<div><dt>Department</dt><dd id="issueDialogDepartment">{% if receipt %}{{ receipt.department or '—' }}{% else %}—{% endif %}</dd></div>
+		<div><dt>Email</dt><dd id="issueDialogEmail">{% if receipt %}{{ receipt.student_email or '—' }}{% else %}—{% endif %}</dd></div>
+		<div><dt>Contact</dt><dd id="issueDialogPhone">{% if receipt %}{{ receipt.student_phone or '—' }}{% else %}—{% endif %}</dd></div>
+		<div><dt>Book ID</dt><dd id="issueDialogBookId">{% if receipt %}#{{ receipt.book_id }}{% else %}—{% endif %}</dd></div>
+		<div><dt>ISBN</dt><dd id="issueDialogIsbn">{% if receipt %}{{ receipt.isbn or '—' }}{% else %}—{% endif %}</dd></div>
+		<div><dt>Category</dt><dd id="issueDialogCategory">{% if receipt %}{{ receipt.category or '—' }}{% else %}—{% endif %}</dd></div>
+		<div><dt>Issue date</dt><dd id="issueDialogIssueDate">{% if receipt %}{{ receipt.issue_date }}{% else %}—{% endif %}</dd></div>
+		<div><dt>Due date</dt><dd id="issueDialogDueDate">{% if receipt %}{{ receipt.due_date }}{% else %}—{% endif %}</dd></div>
+		<div><dt>Returned</dt><dd id="issueDialogReturnDate">{% if receipt %}{{ receipt.return_date or 'Not returned' }}{% else %}Not returned{% endif %}</dd></div>
+		<div><dt>Librarian</dt><dd id="issueDialogLibrarian">{% if receipt %}{{ receipt.librarian_name or '—' }}{% else %}—{% endif %}</dd></div>
+	</dl>
+	<div class="issue-dialog-actions">
+		<button class="button button-quiet" type="button" data-close-issue-dialog>Close</button>
+		<button class="button issue-primary-action" type="button" id="printIssueReceipt"><i class="fa-solid fa-print" aria-hidden="true"></i> Print receipt</button>
+	</div>
+</dialog>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/issue_book.js') }}" defer></script>
+{% endblock %}

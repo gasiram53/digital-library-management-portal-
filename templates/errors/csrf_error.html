@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Request expired | Digital Library{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-intro"><p class="eyebrow">Security check</p><h1>This form has expired.</h1><p>Reload the page and submit the form again.</p></div>
+  <a class="button" href="{{ url_for('index') }}">Return home</a>
+</section>
+{% endblock %}

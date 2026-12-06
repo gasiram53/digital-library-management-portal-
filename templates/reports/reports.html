@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Reports | Digital Library{% endblock %}
+{% block content %}
+<section class="report-page">
+  <section class="page-heading report-page-header">
+    <div>
+      <p class="eyebrow">Library activity</p>
+      <h1>Reports</h1>
+      <p class="muted">Collection, lending, and return summaries.</p>
+    </div>
+    <button class="button button-outline report-print" type="button" onclick="window.print()">
+      <i class="fa-solid fa-print" aria-hidden="true"></i> Print report
+    </button>
+  </section>
+
+  <section class="report-stat-grid">
+    <article class="stat report-stat">
+      <span class="stat-icon stat-blue"><i class="fa-solid fa-book-open-reader" aria-hidden="true"></i></span>
+      <span class="stat-label">Book titles</span>
+      <strong>{{ summary.book_titles }}</strong>
+    </article>
+    <article class="stat report-stat">
+      <span class="stat-icon stat-green"><i class="fa-solid fa-cubes-stacked" aria-hidden="true"></i></span>
+      <span class="stat-label">Total copies</span>
+      <strong>{{ summary.total_copies }}</strong>
+    </article>
+    <article class="stat report-stat">
+      <span class="stat-icon stat-cyan"><i class="fa-solid fa-hand-holding" aria-hidden="true"></i></span>
+      <span class="stat-label">Active loans</span>
+      <strong>{{ summary.active_loans }}</strong>
+    </article>
+    <article class="stat report-stat">
+      <span class="stat-icon stat-orange"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></span>
+      <span class="stat-label">Overdue loans</span>
+      <strong>{{ summary.overdue_loans }}</strong>
+    </article>
+    <article class="stat report-stat">
+      <span class="stat-icon stat-red"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span>
+      <span class="stat-label">Unpaid fines</span>
+      <strong>${{ '%.2f'|format(summary.unpaid_fines) }}</strong>
+    </article>
+  </section>
+
+  <section class="report-grid">
+    <article class="panel report-panel">
+      <div class="section-heading report-panel-heading">
+        <div>
+          <p class="eyebrow">Circulation</p>
+          <h2>Most borrowed</h2>
+        </div>
+      </div>
+      {% if popular_books %}
+      <div class="table-wrap report-table-wrap">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Author</th>
+              <th>Loans</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for book in popular_books %}
+            <tr>
+              <td><strong>{{ book.title }}</strong></td>
+              <td>{{ book.author }}</td>
+              <td><span class="pill-count">{{ book.loans }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty-state">No borrowing activity has been recorded yet.</p>
+      {% endif %}
+    </article>
+
+    <article class="panel report-panel">
+      <div class="section-heading report-panel-heading">
+        <div>
+          <p class="eyebrow">Returns</p>
+          <h2>Recent returns</h2>
+        </div>
+      </div>
+      {% if recent_returns %}
+      <div class="table-wrap report-table-wrap">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Reader</th>
+              <th>Book</th>
+              <th>Returned</th>
+              <th>Fine</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in recent_returns %}
+            <tr>
+              <td>{{ item.student_name }}</td>
+              <td>{{ item.book_title }}</td>
+              <td>{{ item.return_date }}</td>
+              <td><span class="fine-pill">${{ '%.2f'|format(item.fine_amount) }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty-state">No returns recorded yet.</p>
+      {% endif %}
+    </article>
+  </section>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Admin profile | Digital Library{% endblock %}
+{% block content %}
+<section class="page-heading admin-profile-heading">
+	<div>
+		<p class="eyebrow">Account</p>
+		<h1>Administrator profile</h1>
+		<p class="muted">Manage your account details and contact information.</p>
+	</div>
+	<a class="button button-quiet" href="{{ url_for('auth.change_password') }}"><i class="fa-solid fa-lock" aria-hidden="true"></i> Change password</a>
+</section>
+<div class="admin-profile-layout">
+	<aside class="admin-profile-card" aria-label="Profile overview">
+		<div class="admin-profile-avatar" aria-hidden="true"><i class="fa-solid fa-user-shield"></i></div>
+		<p class="admin-profile-overline">Account overview</p>
+		<h2>{{ user.name }}</h2>
+		<p class="admin-profile-email">{{ user.email }}</p>
+		<span class="admin-profile-role"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Administrator</span>
+		<div class="admin-profile-card-note"><i class="fa-regular fa-id-card" aria-hidden="true"></i><span>Library administration account</span></div>
+	</aside>
+
+	<form class="form-panel form-wide admin-profile-form" method="post">
+		<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+		<div class="admin-profile-form-heading">
+			<div>
+				<h2>Personal information</h2>
+				<p>Keep your profile details up to date.</p>
+			</div>
+			<span><i class="fa-solid fa-asterisk" aria-hidden="true"></i> Required</span>
+		</div>
+		<div class="admin-profile-fields">
+			<label><span>Name <i class="fa-solid fa-asterisk" aria-hidden="true"></i></span><input name="name" value="{{ user.name }}" autocomplete="name" required></label>
+			<label><span>Username <i class="fa-solid fa-asterisk" aria-hidden="true"></i></span><input name="username" value="{{ user.username }}" autocomplete="username" required></label>
+			<label><span>Email <i class="fa-solid fa-asterisk" aria-hidden="true"></i></span><input name="email" type="email" value="{{ user.email }}" autocomplete="email" required></label>
+			<label><span>Phone</span><input name="phone" type="tel" value="{{ user.phone or '' }}" autocomplete="tel"></label>
+			<label class="admin-profile-address"><span>Address</span><textarea name="address" rows="3" autocomplete="street-address">{{ user.address or '' }}</textarea></label>
+		</div>
+		<div class="admin-profile-form-actions">
+			<p><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Your information is used to identify your administrator account.</p>
+			<button class="button" type="submit"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save profile</button>
+		</div>
+	</form>
+</div>
+{% endblock %}

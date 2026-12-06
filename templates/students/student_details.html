@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Student details | Digital Library{% endblock %}
+{% block content %}
+<section class="page-heading student-detail-heading">
+	<div class="student-detail-identity">
+		<span class="student-detail-avatar" aria-hidden="true">{{ student.name[:1]|upper }}</span>
+		<div>
+			<p class="eyebrow">Student record · Member #{{ student.id }}</p>
+			<h1>{{ student.name }}</h1>
+			<p class="muted">{{ student.email }}{% if student.phone %} · {{ student.phone }}{% endif %}</p>
+		</div>
+	</div>
+	<div class="action-row student-detail-actions">
+		<a class="button button-quiet" href="{{ url_for('students.edit_student', student_id=student.id) }}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Edit member</a>
+		<form method="post" action="{{ url_for('students.remove_student', student_id=student.id) }}" data-confirm="Delete this student account? This is only possible if there are no linked library records."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-action text-danger" type="submit">Delete account</button></form>
+		<a class="text-action" href="{{ url_for('students.manage_students') }}">All students</a>
+	</div>
+</section>
+<section class="member-summary student-detail-summary">
+	<article><span>Username</span><strong>{{ student.username }}</strong></article>
+	<article><span>Department</span><strong>{{ student.department or 'Not listed' }}</strong></article>
+	<article><span>Roll number</span><strong>{{ student.roll_number or 'Not assigned' }}</strong></article>
+	<article><span>Phone</span><strong>{{ student.phone or 'Not listed' }}</strong></article>
+	<article><span>Address</span><strong>{{ student.address or 'Not listed' }}</strong></article>
+	<article><span>Joined</span><strong>{{ student.created_at or '—' }}</strong></article>
+</section>
+<section class="content-section student-detail-section">
+	<div class="section-heading"><h2>Loan history</h2></div>
+	{% if issues %}
+		<div class="table-wrap"><table><thead><tr><th>Book</th><th>Issued</th><th>Due</th><th>Status</th><th>Action</th></tr></thead><tbody>{% for issue in issues %}<tr><td>{{ issue.book_title }}</td><td>{{ issue.issue_date }}</td><td>{{ issue.due_date }}</td><td><span class="status status-{{ issue.status|lower }}">{{ issue.status }}</span></td><td>		{% if issue.status in ('Issued', 'Overdue') %}<form method="post" action="{{ url_for('returns.process_return', issue_id=issue.id) }}" data-confirm="Confirm this book has been returned?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-small" type="submit"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Return book</button></form>{% else %}<span class="muted">—</span>{% endif %}
+</td></tr>{% endfor %}</tbody></table></div>	{% else %}
+		<p class="empty-state">No loan history.</p>
+	{% endif %}
+</section>
+<section class="content-section student-detail-section">
+	<div class="section-heading"><h2>Fines</h2></div>
+	{% if fines %}
+		<div class="table-wrap"><table><thead><tr><th>Book</th><th>Amount</th><th>Paid</th><th>Status</th></tr></thead><tbody>{% for fine in fines %}<tr><td>{{ fine.book_title }}</td><td>${{ '%.2f'|format(fine.amount) }}</td><td>${{ '%.2f'|format(fine.paid_amount) }}</td><td><span class="status status-{{ fine.status|lower }}">{{ fine.status }}</span></td></tr>{% endfor %}</tbody></table></div>
+	{% else %}
+		<p class="empty-state">No fines recorded.</p>
+	{% endif %}
+</section>
+{% endblock %}
